@@ -151,12 +151,6 @@ mysql> SELECT * from requests LIMIT 10;
 
 ## Задача 5 (*)
 
-Настроен скрипт backup.sh, который запускает контейнер с mysqldump в сети backend и сохраняет дампы в /opt/backup.
-
-backup.sh:
-
-## Задача 5 (*)
-
 Настроен скрипт `backup.sh`, который запускает контейнер с `mysqldump` в сети `backend` и сохраняет дампы в `/opt/backup`.
 
 **Финальный скрипт `backup.sh`:**
