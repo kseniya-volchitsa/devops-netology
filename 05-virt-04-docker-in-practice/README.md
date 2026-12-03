@@ -62,11 +62,10 @@ yc container image scan <ID_образа>
 
 ## Задача 3
 
-Создан файл compose.yaml, объединяющий сервисы web, db и подключающий proxy.yaml через include.
+Создан файл `compose.yaml`, объединяющий сервисы `web`, `db` и подключающий `proxy.yaml` через `include`. Секретные данные (пароли, имя базы) вынесены в файл `.env` и передаются через переменные.
 
-compose.yaml:
+**compose.yaml:**
 ```yaml
-
 include:
   - proxy.yaml
 
@@ -78,9 +77,9 @@ services:
     restart: always
     environment:
       DB_HOST: db
-      DB_USER: app
-      DB_PASSWORD: QwErTy1234
-      DB_NAME: virtd
+      DB_USER: ${MYSQL_USER}
+      DB_PASSWORD: ${MYSQL_PASSWORD}
+      DB_NAME: ${MYSQL_DATABASE}
     networks:
       backend:
         ipv4_address: 172.20.0.5
@@ -105,8 +104,9 @@ networks:
     driver: bridge
     ipam:
       config:
-        - subnet: 172.20.0.0/24
+        - subnet: 172.20.0.0/24 
 ```
+
 
 Проверка работы (локально):
 
@@ -130,7 +130,16 @@ mysql> SELECT * from requests LIMIT 10;
 
 ## Задача 4
 
-Проект развернут на виртуальной машине в Yandex Cloud.
+Проект развернут на виртуальной машине в Yandex Cloud с помощью bash-скрипта `deploy.sh`.
+
+**Скрипт `deploy.sh`:**
+```bash
+#!/bin/bash
+cd /opt
+git clone https://github.com/kseniya-volchitsa/shvirtd-example-python.git
+cd shvirtd-example-python
+docker compose up -d
+```
 
 Проверка через check-host.net:
 Сервис доступен по адресу http://51.250.71.142:8090. Трафик проходит по цепочке Nginx → HAProxy → FastAPI → MySQL.
@@ -157,24 +166,20 @@ mysql> SELECT * from requests LIMIT 10;
 ```bash
 #!/bin/bash
 
-# --- Отладка для cron ---
-echo "=== $(date) ===" >> /opt/backup/cron_debug.log
-echo "PATH=$PATH" >> /opt/backup/cron_debug.log
-echo "User=$(whoami)" >> /opt/backup/cron_debug.log
-echo "--- Docker networks ---" >> /opt/backup/cron_debug.log
-/usr/bin/docker network ls >> /opt/backup/cron_debug.log 2>&1
-echo "------------------------" >> /opt/backup/cron_debug.log
+# Подгружаем переменные окружения из .env
+source /opt/shvirtd-example-python/.env
 
-# --- Основная логика ---
 BACKUP_DIR="/opt/backup"
 mkdir -p $BACKUP_DIR
 TIMESTAMP=$(date +%Y%m%d_%H%M%S)
 
-# Используем полный путь к docker, чтобы cron его нашёл
+# Используем полный путь к docker, чтобы cron его нашёл. 
+# Пароль передается через MYSQL_PWD, чтобы не светить его в открытом виде.
 /usr/bin/docker run --rm --network shvirtd-example-python_backend \
   -v $BACKUP_DIR:/backup \
+  -e MYSQL_PWD=${MYSQL_ROOT_PASSWORD} \
   mysql:8 \
-  mysqldump -h db -u root -pYtReWq4321 virtd > $BACKUP_DIR/dump_$TIMESTAMP.sql 2>> /opt/backup/cron_debug.log
+  mysqldump -h db -u root ${MYSQL_DATABASE} > $BACKUP_DIR/dump_$TIMESTAMP.sql 2>> /opt/backup/cron_debug.log
 ```
 
 Настроен cron для выполнения раз в минуту:
@@ -189,19 +194,42 @@ TIMESTAMP=$(date +%Y%m%d_%H%M%S)
 
 ## Задача 6
 
-Скачан образ hashicorp/terraform:latest и извлечен бинарный файл /bin/terraform на локальную машину с помощью docker cp.
+Скачан образ `hashicorp/terraform:latest`. Для извлечения бинарного файла `/bin/terraform` на локальную машину использовалась связка `dive` (для поиска точного пути в слоях) и `docker save` (для сохранения образа в архив с последующей распаковкой).
 
+**1. Поиск пути к бинарнику с помощью `dive`:**
 ```bash
-
-docker create --name terraform-temp hashicorp/terraform:latest
-docker cp terraform-temp:/bin/terraform ./terraform
-chmod +x ./terraform
-./terraform --version
+dive hashicorp/terraform:latest
 ```
 
-Результат:
-```text
+**2. Извлечение бинарника через docker save и tar:**
+```bash
+# Сохраняем образ в архив
+docker save hashicorp/terraform:latest -o terraform.tar
 
+# Распаковываем архив
+mkdir -p terraform_extract
+tar -xf terraform.tar -C terraform_extract
+
+# Ищем слой, содержащий бинарник, и извлекаем его
+# (слой находится в terraform_extract/blobs/sha256/)
+for f in terraform_extract/blobs/sha256/*; do
+    if file "$f" | grep -q "gzip compressed data"; then
+        if tar -tzf "$f" 2>/dev/null | grep -q "bin/terraform"; then
+            tar -xzf "$f" -C . bin/terraform
+            break
+        fi
+    fi
+done
+```
+
+**3. Проверка работоспособности:**
+```bash
+chmod +x ./bin/terraform
+./bin/terraform --version
+```
+
+**Результат:**
+```text
 Terraform v1.17.2
 on linux_amd64
 ```
