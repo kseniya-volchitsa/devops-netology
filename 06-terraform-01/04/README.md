@@ -696,8 +696,8 @@ backend "s3" {
   bucket                      = "kseniya-bucket-final-sl87wd0i"
   region                      = "ru-central1"
   key                         = "vpc/terraform.tfstate"
-  access_key                  = "REMOVED"
-  secret_key                  = "REMOVED"
+  access_key                  = "YOUR_ACCESS_KEY"
+  secret_key                  = "YOUR_SECRET_KEY"
   skip_region_validation      = true
   skip_credentials_validation = true
   skip_requesting_account_id  = true
