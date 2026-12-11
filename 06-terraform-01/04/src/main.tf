@@ -62,19 +62,20 @@ module "analytics_vm" {
 }
 
 # Кластер MySQL (сначала с одним хостом)
-module "mysql_cluster" {
-  source       = "./modules/mysql_cluster"
-  cluster_name = "example"
-  network_id   = module.vpc_dev.network_id
-  subnet_id    = module.vpc_dev.subnet_ids["0"]
-  ha           = true
-}
+#module "mysql_cluster" {
+#  source       = "./modules/mysql_cluster"
+#  cluster_name = "example"
+#  network_id   = module.vpc_dev.network_id
+#  subnet_id    = module.vpc_dev.subnet_ids["0"]
+#  ha           = true
+#}
 
 # База данных и пользователь
-module "mysql_db" {
-  source        = "./modules/mysql_db"
-  cluster_id    = module.mysql_cluster.cluster_id
-  db_name       = "test"
-  user_name     = "app"
-  user_password = "password123"
-}
+#module "mysql_db" {
+#  source        = "./modules/mysql_db"
+#  cluster_id    = module.mysql_cluster.cluster_id
+#  db_name       = "test"
+#  user_name     = "app"
+#  user_password = "password123"
+#}
+#
