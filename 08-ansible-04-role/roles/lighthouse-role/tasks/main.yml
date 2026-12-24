@@ -1,0 +1,39 @@
+---
+- name: Install nginx
+  become: true
+  ansible.builtin.apt:
+    name: nginx
+    state: present
+    update_cache: true
+
+- name: Create lighthouse directory
+  become: true
+  ansible.builtin.file:
+    path: "{{ lighthouse_dir }}"
+    state: directory
+    mode: '0755'
+
+- name: Download lighthouse
+  ansible.builtin.get_url:
+    url: "{{ lighthouse_download_url }}"
+    dest: "/tmp/lighthouse-master.tar.gz"
+    mode: '0644'
+
+- name: Extract lighthouse
+  become: true
+  ansible.builtin.unarchive:
+    src: "/tmp/lighthouse-master.tar.gz"
+    dest: "{{ lighthouse_dir }}"
+    remote_src: true
+    extra_opts: ["--strip-components=1"]
+
+- name: Deploy nginx config
+  become: true
+  ansible.builtin.template:
+    src: nginx.conf.j2
+    dest: /etc/nginx/sites-available/default
+    mode: '0644'
+  notify: Restart nginx
+
+- name: Flush handlers
+  ansible.builtin.meta: flush_handlers
