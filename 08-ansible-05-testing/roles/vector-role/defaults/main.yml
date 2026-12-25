@@ -1,0 +1,5 @@
+---
+vector_version: "0.49.0"
+vector_deb_url: "https://github.com/vectordotdev/vector/releases/download/v{{ vector_version }}/vector_{{ vector_version }}-1_amd64.deb"
+vector_rpm_url: "https://github.com/vectordotdev/vector/releases/download/v{{ vector_version }}/vector-{{ vector_version }}-1.x86_64.rpm"
+vector_config_dir: "/etc/vector"

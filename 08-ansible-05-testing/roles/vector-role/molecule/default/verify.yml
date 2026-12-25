@@ -1,0 +1,42 @@
+---
+- name: Verify
+  hosts: all
+  vars:
+    vector_config_dir: /etc/vector
+  tasks:
+    - name: Check vector binary exists
+      ansible.builtin.stat:
+        path: /usr/bin/vector
+      register: vector_binary
+      failed_when: not vector_binary.stat.exists or not vector_binary.stat.executable
+
+    - name: Assert vector binary exists
+      ansible.builtin.assert:
+        that:
+          - vector_binary.stat.exists
+          - vector_binary.stat.executable
+        success_msg: "Vector binary is present and executable"
+        fail_msg: "Vector binary not found or not executable"
+
+    - name: Check vector config exists
+      ansible.builtin.stat:
+        path: "{{ vector_config_dir }}/vector.toml"
+      register: vector_config
+      failed_when: not vector_config.stat.exists
+
+    - name: Get vector version
+      ansible.builtin.command: vector --version
+      changed_when: false
+      register: vector_version
+
+    - name: Assert vector version output
+      ansible.builtin.assert:
+        that:
+          - vector_version.stdout is match('^vector\s+\d+\.\d+')
+        success_msg: "Vector is installed: {{ vector_version.stdout }}"
+
+    - name: Check vector config validity
+      ansible.builtin.command: vector validate --no-environment "{{ vector_config_dir }}/vector.toml"
+      changed_when: false
+      register: vector_validate
+      failed_when: vector_validate.rc != 0

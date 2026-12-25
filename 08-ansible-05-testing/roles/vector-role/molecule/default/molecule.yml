@@ -1,0 +1,34 @@
+---
+driver:
+  name: docker
+
+platforms:
+  - name: instance-oraclelinux-8
+    image: oraclelinux:8
+    pre_build_image: true
+    ansible_connection: docker
+  - name: instance-ubuntu-latest
+    image: ubuntu:latest
+    pre_build_image: true
+    ansible_connection: docker
+
+provisioner:
+  name: ansible
+  env:
+    ANSIBLE_ROLES_PATH: /home/ksenyav/devops-netology/08-ansible-05-testing/roles
+  playbooks:
+    converge: converge.yml
+
+verifier:
+  name: ansible
+
+scenario:
+  name: default
+  test_sequence:
+    - destroy
+    - syntax
+    - create
+    - converge
+    - idempotence
+    - verify
+    - destroy

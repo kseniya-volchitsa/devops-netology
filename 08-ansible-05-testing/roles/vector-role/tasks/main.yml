@@ -1,0 +1,45 @@
+---
+- name: Get vector distrib (Debian)
+  ansible.builtin.get_url:
+    url: "{{ vector_deb_url }}"
+    dest: "/tmp/vector-{{ vector_version }}.deb"
+    mode: '0644'
+  when: ansible_facts['os_family'] == 'Debian'
+
+- name: Get vector distrib (RedHat)
+  ansible.builtin.get_url:
+    url: "{{ vector_rpm_url }}"
+    dest: "/tmp/vector-{{ vector_version }}.rpm"
+    mode: '0644'
+  when: ansible_facts['os_family'] == 'RedHat'
+
+- name: Install vector package (Debian)
+  become: true
+  ansible.builtin.apt:
+    deb: "/tmp/vector-{{ vector_version }}.deb"
+  when: ansible_facts['os_family'] == 'Debian'
+
+- name: Install vector package (RedHat)
+  become: true
+  ansible.builtin.command:
+    cmd: "dnf install -y --nogpgcheck /tmp/vector-{{ vector_version }}.rpm"
+    creates: /usr/bin/vector
+  when: ansible_facts['os_family'] == 'RedHat'
+
+- name: Create vector config directory
+  become: true
+  ansible.builtin.file:
+    path: "{{ vector_config_dir }}"
+    state: directory
+    mode: '0755'
+
+- name: Deploy vector config
+  become: true
+  ansible.builtin.template:
+    src: vector_config.j2
+    dest: "{{ vector_config_dir }}/vector.toml"
+    mode: '0644'
+  notify: Restart vector
+
+- name: Flush handlers
+  ansible.builtin.meta: flush_handlers

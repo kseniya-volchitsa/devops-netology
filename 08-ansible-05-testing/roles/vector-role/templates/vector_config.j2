@@ -1,0 +1,9 @@
+[sources.my_source_id]
+type = "demo_logs"
+format = "json"
+interval = 1.0
+
+[sinks.my_sink_id]
+type = "console"
+inputs = ["my_source_id"]
+encoding.codec = "json"

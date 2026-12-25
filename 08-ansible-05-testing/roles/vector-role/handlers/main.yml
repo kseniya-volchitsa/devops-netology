@@ -1,0 +1,5 @@
+---
+- name: Restart vector
+  become: true
+  ansible.builtin.shell: "nohup /usr/bin/vector --config {{ vector_config_dir }}/vector.toml > /tmp/vector.log 2>&1 &"
+  changed_when: true
