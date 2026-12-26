@@ -1,0 +1,15 @@
+---
+dependency:
+  name: galaxy
+driver:
+  name: podman
+platforms:
+  - name: instance-ubuntu-lighthouse
+    image: docker.io/library/ubuntu:22.04
+    pre_build_image: true
+provisioner:
+  name: ansible
+  env:
+    ANSIBLE_ALLOW_BROKEN_CONDITIONALS: "True"
+verifier:
+  name: ansible

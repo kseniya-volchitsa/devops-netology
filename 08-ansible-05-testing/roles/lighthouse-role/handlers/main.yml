@@ -1,6 +1,6 @@
 ---
 - name: Restart nginx
   become: true
-  ansible.builtin.service:
+  service:
     name: nginx
     state: restarted

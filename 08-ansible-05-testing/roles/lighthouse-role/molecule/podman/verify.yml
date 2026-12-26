@@ -1,0 +1,13 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  vars:
+    lighthouse_port: 9999
+  tasks:
+    - name: Check lighthouse page over HTTP
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ lighthouse_port }}/"
+        return_content: true
+      register: lighthouse_page
+      failed_when: lighthouse_page.status != 200

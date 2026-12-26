@@ -43,3 +43,10 @@
 
 - name: Flush handlers
   ansible.builtin.meta: flush_handlers
+
+- name: Ensure vector service is enabled and running
+  become: true
+  ansible.builtin.systemd:
+    name: vector
+    state: started
+    enabled: true

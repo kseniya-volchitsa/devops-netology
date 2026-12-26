@@ -2,7 +2,7 @@
 - name: Install Clickhouse
   hosts: clickhouse
   roles:
-    - clickhouse
+    - clickhouse-role
 
 - name: Install Vector
   hosts: vector

@@ -1,3 +1,6 @@
 ---
-lighthouse_download_url: "https://github.com/VKCOM/lighthouse/archive/refs/heads/master.tar.gz"
-lighthouse_dir: "/var/www/lighthouse"
+lighthouse_vcs: https://github.com/VKCOM/lighthouse.git
+lighthouse_location_dir: /var/www/lighthouse
+lighthouse_port: 9999
+clickhouse_host: 127.0.0.1
+clickhouse_port: 8123

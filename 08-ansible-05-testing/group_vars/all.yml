@@ -1,0 +1,7 @@
+---
+# Адрес ClickHouse для lighthouse (внутренний IP из subnet-d)
+clickhouse_host: "84.252.134.119"
+clickhouse_port: 8123
+
+# Версия vector (совпадает с defaults роли, оставлено явно для наглядности)
+vector_version: "0.49.0"

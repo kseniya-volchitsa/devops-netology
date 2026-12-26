@@ -1,7 +1,7 @@
 # Домашнее задание к занятию 5 «Тестирование roles»
 
 **Студент:** Ксения Волчица
-**Дата выполнения:** 25.12.2026
+**Дата выполнения:** 25-26.12.2026
 
 ## Что сделано
 
@@ -11,6 +11,7 @@ oraclelinux:8 и ubuntu:latest, роль протестирована и исп�
 добавлены assert в verify.yml. Настроен tox-запуск тестов в контейнере
 aragast/netology с python 3.7 и 3.9, создан облегчённый сценарий с драйвером
 molecule_podman.
+Роли развернуты на ВМ в Yandex Cloud (clickhouse, vector, lighthouse), проверена доставка логов из vector в ClickHouse и отображение в Lighthouse
 
 ## Структура
 
@@ -50,6 +51,18 @@ molecule_podman.
 ## Теги
 - Molecule (сценарий docker для vector-role): [`v1.0.0`](https://github.com/kseniya-volchitsa/devops-netology/releases/tag/v1.0.0) — [скрин](img/10-tag-v1.0.0.png)
 - Tox (облегчённый сценарий molecule_podman + tox.ini): `v1.1.0`
+
+### Инфраструктура (Yandex Cloud)
+- Развернуты три ВМ: clickhouse-01, vector-01, lighthouse-01; доступ через
+  ProxyJump на lighthouse-01. Прогон плейбука site.yml: роли clickhouse,
+  vector и lighthouse установили ClickHouse, агент vector с send-конфигом
+  (демо-логи → база logs) и веб-интерфейс Lighthouse — [скрин](img/14-site_playbook_success.png)
+- Ответ lighthouse-01 на проверку доступности — [скрин](img/14-site_success_pong.png)
+
+### Проверка результата
+- В веб-интерфейсе Lighthouse (порт 9999, через прокси на lighthouse-01) в списке
+  баз появилась logs с таблицей logs; на вкладке Content видны логи, доставленные
+  vector (file: demo, host: vector-01) — [скрин](img/15_lighthouse_clickhouse_logs_via_vector.png)
 
 ## Ссылки на репозитории в github
 

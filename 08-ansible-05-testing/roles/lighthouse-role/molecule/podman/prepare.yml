@@ -1,0 +1,9 @@
+---
+- name: Prepare
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Update apt cache
+      raw: apt-get update
+    - name: Install python3, certificates, sudo and git
+      raw: apt-get install -y python3 ca-certificates sudo git
